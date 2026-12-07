@@ -166,6 +166,21 @@
       background: #181b20;
       position: sticky;
       top: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    th:hover {
+      background: #252a34;
+      color: var(--accent);
+    }
+    th.sorted {
+      color: var(--accent);
+    }
+    .sort-icon {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 0.75rem;
     }
     tr:hover { background: rgba(255,255,255,0.03); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -209,19 +224,19 @@
       <div class="table-wrapper">
         <table>
           <thead>
-            <tr>
-              <th>順位</th>
-              <th>場所</th>
-              <th class="num">総合スコア</th>
-              <th class="num">攻撃</th>
-              <th class="num">武器強化</th>
-              <th class="num">会心</th>
-              <th class="num">属性</th>
-              <th class="num">状態異常</th>
-              <th>備考</th>
-              <th>スロット1</th>
-              <th>スロット2</th>
-              <th>スロット3</th>
+            <tr id="rankingHeader">
+              <th data-key="rank">順位<span class="sort-icon"></span></th>
+              <th data-key="location">場所<span class="sort-icon"></span></th>
+              <th class="num sorted" data-key="total_score">総合スコア<span class="sort-icon">▼</span></th>
+              <th class="num" data-key="atk_sum">攻撃<span class="sort-icon"></span></th>
+              <th class="num" data-key="enhance_sum">武器強化<span class="sort-icon"></span></th>
+              <th class="num" data-key="crit_sum">会心<span class="sort-icon"></span></th>
+              <th class="num" data-key="attr_sum">属性<span class="sort-icon"></span></th>
+              <th class="num" data-key="status_sum">状態異常<span class="sort-icon"></span></th>
+              <th data-key="note">備考<span class="sort-icon"></span></th>
+              <th data-key="slot1">スロット1<span class="sort-icon"></span></th>
+              <th data-key="slot2">スロット2<span class="sort-icon"></span></th>
+              <th data-key="slot3">スロット3<span class="sort-icon"></span></th>
             </tr>
           </thead>
           <tbody id="rankingBody"></tbody>
@@ -279,10 +294,14 @@ const ZENITH_IDS = new Set(Array.from({length: 17}, (_, i) => 115 + i));
 const SNS_TECH_IDS = new Set([63, 74]);
 const OTHER_TECH_IDS = new Set([56, 57, 58, 59, 60, 61, 62, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 82, 94, 97, 98]);
 
+const NUMERIC_KEYS = new Set(["rank", "total_score", "atk_sum", "enhance_sum", "crit_sum", "attr_sum", "status_sum"]);
+
 let boxSlots = [];
 let allSigils = [];
 let currentPage = 1;
 let totalPages = 1;
+let sortKey = "total_score";
+let sortAsc = false;
 
 function decompressMhf(arrayBuffer) {
   const raw = new Uint8Array(arrayBuffer);
@@ -305,7 +324,7 @@ function decompressMhf(arrayBuffer) {
   return arrayBuffer;
 }
 
-function parseChunk(view, offset, locationLabel) {
+function parseChunk(view, offset, locationLabel, sortOrderIdx) {
   let allZero = true;
   for (let i = 0; i < 16; i++) {
     if (view.getUint8(offset + i) !== 0) { allZero = false; break; }
@@ -367,6 +386,8 @@ function parseChunk(view, offset, locationLabel) {
   };
 
   return {
+    rank: 0,
+    locationOrder: sortOrderIdx,
     location: locationLabel,
     total_score: totalScore,
     atk_sum: atkSum,
@@ -387,6 +408,7 @@ function parseChunk(view, offset, locationLabel) {
 async function handleFiles(fileList) {
   boxSlots = [];
   const tempSigils = [];
+  let orderCounter = 0;
 
   for (const file of fileList) {
     const buf = await file.arrayBuffer();
@@ -397,7 +419,7 @@ async function handleFiles(fileList) {
 
     if (lowerName.includes("platedata")) {
       for (let idx = 0; idx < count; idx++) {
-        const item = parseChunk(view, idx * 16, "装着中(idx:" + idx + ")");
+        const item = parseChunk(view, idx * 16, "装着中(idx:" + idx + ")", orderCounter++);
         if (item) tempSigils.push(item);
       }
     } else {
@@ -406,7 +428,7 @@ async function handleFiles(fileList) {
         const row = Math.floor((idx % 100) / 10) + 1;
         const col = (idx % 10) + 1;
         const loc = page + "P-" + row + "行-" + col + "列";
-        const item = parseChunk(view, idx * 16, loc);
+        const item = parseChunk(view, idx * 16, loc, orderCounter++);
         boxSlots.push({ page: page, row: row, col: col, loc: loc, item: item });
         if (item) tempSigils.push(item);
       }
@@ -422,9 +444,14 @@ async function handleFiles(fileList) {
     return (b.attr_sum + b.status_sum) - (a.attr_sum + a.status_sum);
   });
 
+  tempSigils.forEach((it, idx) => { it.rank = idx + 1; });
+
   allSigils = tempSigils;
   totalPages = Math.max(1, Math.ceil(boxSlots.length / 100));
   currentPage = 1;
+  sortKey = "total_score";
+  sortAsc = false;
+  updateSortHeaders();
 
   document.getElementById("appArea").classList.remove("hidden");
   document.getElementById("summaryText").textContent = "有効シジル数: " + allSigils.length + "個";
@@ -432,6 +459,21 @@ async function handleFiles(fileList) {
   renderPageButtons();
   renderGrid();
   renderTable();
+}
+
+function updateSortHeaders() {
+  const ths = document.querySelectorAll("#rankingHeader th");
+  ths.forEach(th => {
+    const key = th.dataset.key;
+    const icon = th.querySelector(".sort-icon");
+    if (key === sortKey) {
+      th.classList.add("sorted");
+      icon.textContent = sortAsc ? "▲" : "▼";
+    } else {
+      th.classList.remove("sorted");
+      icon.textContent = "";
+    }
+  });
 }
 
 function renderPageButtons() {
@@ -502,15 +544,31 @@ function renderTable() {
   tbody.innerHTML = "";
   const query = document.getElementById("searchInput").value.trim().toLowerCase();
 
-  allSigils.forEach((it, idx) => {
+  const filtered = allSigils.filter(it => {
+    if (!query) return true;
     const textAll = (it.location + " " + it.slot1 + " " + it.slot2 + " " + it.slot3 + " " + it.note).toLowerCase();
-    if (query && !textAll.includes(query)) return;
+    return textAll.includes(query);
+  });
 
+  filtered.sort((a, b) => {
+    let cmp = 0;
+    if (sortKey === "location") {
+      cmp = a.locationOrder - b.locationOrder;
+    } else if (NUMERIC_KEYS.has(sortKey)) {
+      cmp = a[sortKey] - b[sortKey];
+    } else {
+      cmp = String(a[sortKey]).localeCompare(String(b[sortKey]), "ja");
+    }
+    if (cmp === 0) cmp = a.rank - b.rank;
+    return sortAsc ? cmp : -cmp;
+  });
+
+  filtered.forEach(it => {
     const tr = document.createElement("tr");
     tr.innerHTML =
-      '<td>' + (idx + 1) + '</td>' +
+      '<td>' + it.rank + '</td>' +
       '<td>' + it.location + '</td>' +
-      '<td class="num"><strong>' + it.total_score.toFixed(1) + '</strong></td>' +
+      '<td class="num" style="color:var(--accent); font-weight:bold;">' + it.total_score.toFixed(1) + '</td>' +
       '<td class="num">' + it.atk_sum + '</td>' +
       '<td class="num">' + it.enhance_sum + '</td>' +
       '<td class="num">' + it.crit_sum + '</td>' +
@@ -527,7 +585,7 @@ function renderTable() {
 function downloadCsv() {
   if (!allSigils.length) return;
   const headers = [
-    "location", "total_score", "atk_sum", "enhance_sum", "crit_sum",
+    "rank", "location", "total_score", "atk_sum", "enhance_sum", "crit_sum",
     "attr_sum", "status_sum", "note", "slot1", "slot2", "slot3", "raw_ids"
   ];
   const rows = [headers.join(",")];
@@ -544,6 +602,20 @@ function downloadCsv() {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+document.querySelectorAll("#rankingHeader th").forEach(th => {
+  th.onclick = () => {
+    const key = th.dataset.key;
+    if (sortKey === key) {
+      sortAsc = !sortAsc;
+    } else {
+      sortKey = key;
+      sortAsc = (key === "rank" || key === "location");
+    }
+    updateSortHeaders();
+    renderTable();
+  };
+});
 
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("fileInput");
