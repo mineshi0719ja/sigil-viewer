@@ -19,24 +19,25 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
+      padding: 16px 20px;
       font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.4;
     }
-    h1 { font-size: 1.4rem; margin: 0 0 16px; }
+    h1 { font-size: 1.35rem; margin: 0 0 12px; }
     .drop-zone {
+      display: block;
       border: 2px dashed var(--border);
       background: var(--panel);
       border-radius: 8px;
-      padding: 24px;
+      padding: 18px;
       text-align: center;
       cursor: pointer;
       transition: 0.2s;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
-    .drop-zone.dragover {
+    .drop-zone:hover, .drop-zone.dragover {
       border-color: var(--accent);
       background: rgba(77, 171, 247, 0.1);
     }
@@ -44,22 +45,39 @@
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .filter-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: bold;
+      margin-right: 4px;
     }
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
     button {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 6px 12px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
     button:hover { border-color: var(--accent); }
     button.active {
@@ -68,20 +86,30 @@
       font-weight: bold;
       border-color: var(--accent);
     }
+    button.sub-btn {
+      background: #181b20;
+      font-size: 0.8rem;
+      padding: 5px 10px;
+    }
     input[type="text"] {
-      background: var(--panel);
+      background: #121418;
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 6px 10px;
       border-radius: 6px;
-      font-size: 0.9rem;
-      min-width: 260px;
+      font-size: 0.85rem;
+    }
+    input.search-all { width: 200px; }
+    input.search-slot { width: 150px; }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
     }
     .box-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
       gap: 10px;
     }
@@ -92,7 +120,7 @@
     }
     .page-buttons button {
       padding: 4px 10px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
     .grid-wrapper {
       overflow-x: auto;
@@ -100,20 +128,21 @@
     }
     .box-grid {
       display: grid;
-      grid-template-columns: repeat(10, minmax(125px, 1fr));
-      gap: 6px;
-      min-width: 1280px;
+      grid-template-columns: repeat(10, minmax(118px, 1fr));
+      gap: 5px;
+      width: 100%;
     }
     .cell {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 6px 8px;
-      min-height: 92px;
-      font-size: 0.78rem;
+      padding: 5px 7px;
+      min-height: 86px;
+      font-size: 0.76rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
     }
     .cell.empty {
       opacity: 0.35;
@@ -129,10 +158,10 @@
       display: flex;
       justify-content: space-between;
       color: var(--muted);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       border-bottom: 1px solid var(--border);
       padding-bottom: 2px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .cell-score {
       color: var(--accent);
@@ -145,6 +174,43 @@
     }
     .slot-tech { color: var(--tech); font-weight: bold; }
     .slot-zenith { color: var(--zenith); }
+    .table-info-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .sort-status {
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .sort-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(77, 171, 247, 0.15);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+    .sort-badge .remove-sort {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: bold;
+      padding: 0 2px;
+    }
+    .sort-badge .remove-sort:hover {
+      color: var(--zenith);
+    }
     .table-wrapper {
       overflow-x: auto;
       background: var(--panel);
@@ -154,11 +220,11 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       white-space: nowrap;
     }
     th, td {
-      padding: 8px 12px;
+      padding: 7px 10px;
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
@@ -181,38 +247,47 @@
       display: inline-block;
       margin-left: 4px;
       font-size: 0.75rem;
+      color: var(--tech);
     }
     tr:hover { background: rgba(255,255,255,0.03); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
   <h1>MHF シジル解析・二次元ボックスビューア</h1>
 
-  <div class="drop-zone" id="dropZone">
+  <label class="drop-zone" id="dropZone" for="fileInput">
     <p style="margin:0 0 6px; font-weight:bold;">ここに <code>platebox.bin</code> / <code>platedata.bin</code> をドラッグ＆ドロップ</p>
     <p style="margin:0; font-size:0.85rem; color:var(--muted);">またはクリックしてファイルを選択（複数選択可・ブラウザ内のみで処理されます）</p>
-    <input type="file" id="fileInput" multiple accept=".bin">
-  </div>
+    <input type="file" id="fileInput" multiple>
+  </label>
 
   <div id="appArea" class="hidden">
     <div class="controls">
       <div class="tabs">
-        <button id="tabGrid" class="active">二次元ボックス表示</button>
-        <button id="tabTable">スコアランキング一覧</button>
+        <button type="button" id="tabGrid" class="active">二次元ボックス表示</button>
+        <button type="button" id="tabTable">スコアランキング一覧</button>
       </div>
-      <input type="text" id="searchInput" placeholder="スキル名で検索・強調 (例: 片手, 攻撃, リーチ)">
-      <button id="downloadCsvBtn">CSVダウンロード</button>
-      <span id="summaryText" style="color:var(--muted); font-size:0.85rem;"></span>
+      <button type="button" id="downloadCsvBtn">CSVダウンロード</button>
+      <span id="summaryText" style="color:var(--muted); font-size:0.84rem;"></span>
+    </div>
+
+    <div class="filter-bar">
+      <span class="filter-label">フィルタ (AND):</span>
+      <input type="text" id="searchInput" class="search-all" placeholder="全体検索 (例: 片手, 攻撃, 辿)">
+      <input type="text" id="slot1Input" class="search-slot" placeholder="スロット1 (例: 攻撃)">
+      <input type="text" id="slot2Input" class="search-slot" placeholder="スロット2 (例: 会心)">
+      <input type="text" id="slot3Input" class="search-slot" placeholder="スロット3 (例: 属性)">
+      <button type="button" id="clearFilterBtn" class="sub-btn">フィルタクリア</button>
     </div>
 
     <div id="gridView">
       <div class="box-header">
         <div class="page-buttons" id="pageButtons"></div>
-        <div style="font-size:0.82rem; color:var(--muted);">
-          ※赤枠: 辿異シジル / 黄文字: 技変化・リーチUP / 検索一致で枠強調
+        <div style="font-size:0.8rem; color:var(--muted);">
+          ※赤枠: 辿異シジル / 黄文字: 技変化・リーチUP / フィルタ一致で枠強調
         </div>
       </div>
       <div class="grid-wrapper">
@@ -221,22 +296,32 @@
     </div>
 
     <div id="tableView" class="hidden">
+      <div class="table-info-bar">
+        <div class="sort-status">
+          <span style="color:var(--muted);">現在のソート順: </span>
+          <span id="sortStatusText" style="display:inline-flex; flex-wrap:wrap; gap:4px;"></span>
+        </div>
+        <div>
+          <span>※クリックで優先順位を追加 / 同じ項目クリックで昇順・降順切替（最大3段階）</span>
+          <button type="button" id="resetSortBtn" class="sub-btn" style="margin-left:8px;">ソート解除</button>
+        </div>
+      </div>
       <div class="table-wrapper">
         <table>
           <thead>
             <tr id="rankingHeader">
-              <th data-key="rank">順位<span class="sort-icon"></span></th>
-              <th data-key="location">場所<span class="sort-icon"></span></th>
-              <th class="num sorted" data-key="total_score">総合スコア<span class="sort-icon">▼</span></th>
-              <th class="num" data-key="atk_sum">攻撃<span class="sort-icon"></span></th>
-              <th class="num" data-key="enhance_sum">武器強化<span class="sort-icon"></span></th>
-              <th class="num" data-key="crit_sum">会心<span class="sort-icon"></span></th>
-              <th class="num" data-key="attr_sum">属性<span class="sort-icon"></span></th>
-              <th class="num" data-key="status_sum">状態異常<span class="sort-icon"></span></th>
-              <th data-key="note">備考<span class="sort-icon"></span></th>
-              <th data-key="slot1">スロット1<span class="sort-icon"></span></th>
-              <th data-key="slot2">スロット2<span class="sort-icon"></span></th>
-              <th data-key="slot3">スロット3<span class="sort-icon"></span></th>
+              <th data-key="rank" data-label="順位">順位<span class="sort-icon"></span></th>
+              <th data-key="location" data-label="場所">場所<span class="sort-icon"></span></th>
+              <th class="num" data-key="total_score" data-label="総合スコア">総合スコア<span class="sort-icon"></span></th>
+              <th class="num" data-key="atk_sum" data-label="攻撃">攻撃<span class="sort-icon"></span></th>
+              <th class="num" data-key="enhance_sum" data-label="武器強化">武器強化<span class="sort-icon"></span></th>
+              <th class="num" data-key="crit_sum" data-label="会心">会心<span class="sort-icon"></span></th>
+              <th class="num" data-key="attr_sum" data-label="属性">属性<span class="sort-icon"></span></th>
+              <th class="num" data-key="status_sum" data-label="状態異常">状態異常<span class="sort-icon"></span></th>
+              <th data-key="note" data-label="備考">備考<span class="sort-icon"></span></th>
+              <th data-key="slot1" data-label="スロット1">スロット1<span class="sort-icon"></span></th>
+              <th data-key="slot2" data-label="スロット2">スロット2<span class="sort-icon"></span></th>
+              <th data-key="slot3" data-label="スロット3">スロット3<span class="sort-icon"></span></th>
             </tr>
           </thead>
           <tbody id="rankingBody"></tbody>
@@ -300,8 +385,7 @@ let boxSlots = [];
 let allSigils = [];
 let currentPage = 1;
 let totalPages = 1;
-let sortKey = "total_score";
-let sortAsc = false;
+let sortCriteria = [];
 
 function decompressMhf(arrayBuffer) {
   const raw = new Uint8Array(arrayBuffer);
@@ -405,7 +489,32 @@ function parseChunk(view, offset, locationLabel, sortOrderIdx) {
   };
 }
 
+function getFilterQueries() {
+  return {
+    all: document.getElementById("searchInput").value.trim().toLowerCase(),
+    s1: document.getElementById("slot1Input").value.trim().toLowerCase(),
+    s2: document.getElementById("slot2Input").value.trim().toLowerCase(),
+    s3: document.getElementById("slot3Input").value.trim().toLowerCase()
+  };
+}
+
+function hasActiveFilter(q) {
+  return Boolean(q.all || q.s1 || q.s2 || q.s3);
+}
+
+function matchesFilter(it, q) {
+  if (q.all) {
+    const textAll = (it.location + " " + it.slot1 + " " + it.slot2 + " " + it.slot3 + " " + it.note).toLowerCase();
+    if (!textAll.includes(q.all)) return false;
+  }
+  if (q.s1 && !it.slot1.toLowerCase().includes(q.s1)) return false;
+  if (q.s2 && !it.slot2.toLowerCase().includes(q.s2)) return false;
+  if (q.s3 && !it.slot3.toLowerCase().includes(q.s3)) return false;
+  return true;
+}
+
 async function handleFiles(fileList) {
+  if (!fileList || fileList.length === 0) return;
   boxSlots = [];
   const tempSigils = [];
   let orderCounter = 0;
@@ -449,42 +558,82 @@ async function handleFiles(fileList) {
   allSigils = tempSigils;
   totalPages = Math.max(1, Math.ceil(boxSlots.length / 100));
   currentPage = 1;
-  sortKey = "total_score";
-  sortAsc = false;
+  sortCriteria = [];
   updateSortHeaders();
 
   document.getElementById("appArea").classList.remove("hidden");
-  document.getElementById("summaryText").textContent = "有効シジル数: " + allSigils.length + "個";
 
   renderPageButtons();
+  refreshAllViews();
+}
+
+function refreshAllViews() {
+  const q = getFilterQueries();
+  const matchedCount = allSigils.filter(it => matchesFilter(it, q)).length;
+  const summaryEl = document.getElementById("summaryText");
+  if (hasActiveFilter(q)) {
+    summaryEl.textContent = "表示中: " + matchedCount + "個 / 全" + allSigils.length + "個";
+  } else {
+    summaryEl.textContent = "有効シジル数: " + allSigils.length + "個";
+  }
   renderGrid();
   renderTable();
 }
 
 function updateSortHeaders() {
   const ths = document.querySelectorAll("#rankingHeader th");
+  const labelMap = {};
+
   ths.forEach(th => {
     const key = th.dataset.key;
+    labelMap[key] = th.dataset.label;
     const icon = th.querySelector(".sort-icon");
-    if (key === sortKey) {
+    const critIdx = sortCriteria.findIndex(c => c.key === key);
+
+    if (critIdx !== -1) {
+      const crit = sortCriteria[critIdx];
       th.classList.add("sorted");
-      icon.textContent = sortAsc ? "▲" : "▼";
+      const priorityPrefix = sortCriteria.length > 1 ? (critIdx + 1) : "";
+      icon.textContent = priorityPrefix + (crit.asc ? "▲" : "▼");
     } else {
       th.classList.remove("sorted");
       icon.textContent = "";
     }
   });
+
+  const statusEl = document.getElementById("sortStatusText");
+  if (statusEl) {
+    if (sortCriteria.length === 0) {
+      statusEl.innerHTML = '<span style="color:var(--muted);">指定なし（デフォルト：総合スコア順）</span>';
+    } else {
+      statusEl.innerHTML = sortCriteria.map((c, idx) => {
+        const arrow = c.asc ? "昇順▲" : "降順▼";
+        return '<span class="sort-badge">' + (idx + 1) + '. ' + (labelMap[c.key] || c.key) + ' (' + arrow + ')<span class="remove-sort" data-key="' + c.key + '" title="このソート条件を削除">×</span></span>';
+      }).join("");
+
+      statusEl.querySelectorAll(".remove-sort").forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const targetKey = btn.dataset.key;
+          sortCriteria = sortCriteria.filter(c => c.key !== targetKey);
+          updateSortHeaders();
+          renderTable();
+        };
+      });
+    }
+  }
 }
 
 function renderPageButtons() {
   const container = document.getElementById("pageButtons");
   container.innerHTML = "";
   if (boxSlots.length === 0) {
-    container.innerHTML = '<span style="color:var(--muted); font-size:0.85rem;">platebox.bin 未読み込み（ランキングタブをご確認ください）</span>';
+    container.innerHTML = '<span style="color:var(--muted); font-size:0.82rem;">platebox.bin 未読み込み（ランキングタブをご確認ください）</span>';
     return;
   }
   for (let p = 1; p <= totalPages; p++) {
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.textContent = p + "P";
     if (p === currentPage) btn.classList.add("active");
     btn.onclick = () => {
@@ -501,7 +650,8 @@ function renderGrid() {
   grid.innerHTML = "";
   if (boxSlots.length === 0) return;
 
-  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const q = getFilterQueries();
+  const active = hasActiveFilter(q);
   const start = (currentPage - 1) * 100;
   const pageItems = boxSlots.slice(start, start + 100);
 
@@ -515,8 +665,7 @@ function renderGrid() {
     }
 
     const it = slot.item;
-    const textAll = (it.slot1 + " " + it.slot2 + " " + it.slot3 + " " + it.note).toLowerCase();
-    const isMatch = query && textAll.includes(query);
+    const isMatch = active && matchesFilter(it, q);
 
     div.className = "cell" + (it.isZenith ? " zenith" : "") + (isMatch ? " highlight" : "");
 
@@ -539,28 +688,31 @@ function renderGrid() {
   }
 }
 
+function compareByKey(a, b, key) {
+  if (key === "location") {
+    return a.locationOrder - b.locationOrder;
+  } else if (NUMERIC_KEYS.has(key)) {
+    return a[key] - b[key];
+  } else {
+    return String(a[key]).localeCompare(String(b[key]), "ja");
+  }
+}
+
 function renderTable() {
   const tbody = document.getElementById("rankingBody");
   tbody.innerHTML = "";
-  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const q = getFilterQueries();
 
-  const filtered = allSigils.filter(it => {
-    if (!query) return true;
-    const textAll = (it.location + " " + it.slot1 + " " + it.slot2 + " " + it.slot3 + " " + it.note).toLowerCase();
-    return textAll.includes(query);
-  });
+  const filtered = allSigils.filter(it => matchesFilter(it, q));
 
   filtered.sort((a, b) => {
-    let cmp = 0;
-    if (sortKey === "location") {
-      cmp = a.locationOrder - b.locationOrder;
-    } else if (NUMERIC_KEYS.has(sortKey)) {
-      cmp = a[sortKey] - b[sortKey];
-    } else {
-      cmp = String(a[sortKey]).localeCompare(String(b[sortKey]), "ja");
+    for (const crit of sortCriteria) {
+      const cmp = compareByKey(a, b, crit.key);
+      if (cmp !== 0) {
+        return crit.asc ? cmp : -cmp;
+      }
     }
-    if (cmp === 0) cmp = a.rank - b.rank;
-    return sortAsc ? cmp : -cmp;
+    return a.rank - b.rank;
   });
 
   filtered.forEach(it => {
@@ -606,29 +758,67 @@ function downloadCsv() {
 document.querySelectorAll("#rankingHeader th").forEach(th => {
   th.onclick = () => {
     const key = th.dataset.key;
-    if (sortKey === key) {
-      sortAsc = !sortAsc;
+    const defaultAsc = (key === "rank" || key === "location");
+    const existingIdx = sortCriteria.findIndex(c => c.key === key);
+
+    if (existingIdx !== -1) {
+      sortCriteria[existingIdx].asc = !sortCriteria[existingIdx].asc;
     } else {
-      sortKey = key;
-      sortAsc = (key === "rank" || key === "location");
+      if (sortCriteria.length >= 3) sortCriteria.shift();
+      sortCriteria.push({ key: key, asc: defaultAsc });
     }
+
     updateSortHeaders();
     renderTable();
   };
 });
 
+document.getElementById("resetSortBtn").onclick = () => {
+  sortCriteria = [];
+  updateSortHeaders();
+  renderTable();
+};
+
+["searchInput", "slot1Input", "slot2Input", "slot3Input"].forEach(id => {
+  document.getElementById(id).oninput = refreshAllViews;
+});
+
+document.getElementById("clearFilterBtn").onclick = () => {
+  ["searchInput", "slot1Input", "slot2Input", "slot3Input"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  refreshAllViews();
+};
+
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("fileInput");
 
-dropZone.onclick = () => fileInput.click();
-fileInput.onchange = (e) => handleFiles(e.target.files);
-dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add("dragover"); };
-dropZone.ondragleave = () => dropZone.classList.remove("dragover");
-dropZone.ondrop = (e) => {
+fileInput.addEventListener("change", (e) => {
+  handleFiles(e.target.files);
+  e.target.value = "";
+});
+
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => e.preventDefault());
+
+dropZone.addEventListener("dragover", (e) => {
   e.preventDefault();
+  e.stopPropagation();
+  dropZone.classList.add("dragover");
+});
+dropZone.addEventListener("dragleave", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
   dropZone.classList.remove("dragover");
-  handleFiles(e.dataTransfer.files);
-};
+});
+dropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  dropZone.classList.remove("dragover");
+  if (e.dataTransfer && e.dataTransfer.files) {
+    handleFiles(e.dataTransfer.files);
+  }
+});
 
 document.getElementById("tabGrid").onclick = (e) => {
   e.target.classList.add("active");
@@ -641,10 +831,6 @@ document.getElementById("tabTable").onclick = (e) => {
   document.getElementById("tabGrid").classList.remove("active");
   document.getElementById("tableView").classList.remove("hidden");
   document.getElementById("gridView").classList.add("hidden");
-};
-document.getElementById("searchInput").oninput = () => {
-  renderGrid();
-  renderTable();
 };
 document.getElementById("downloadCsvBtn").onclick = downloadCsv;
 </script>
